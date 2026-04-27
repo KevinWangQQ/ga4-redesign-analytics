@@ -1,0 +1,165 @@
+# GA4 Redesign Analytics — Site Configuration
+# Copy to config/site.yaml and edit for your site.
+
+# Site metadata (shown in nav, footer, page title)
+site:
+  name: "Acme Corp"                       # Brand name shown in nav
+  tagline: "Redesign Analytics"           # Suffix in nav/title
+  version_tag: "v1"                       # Small tag in nav header
+  data_window: "2026-01-01 → 2026-01-30"  # Free-form window label for footer
+  ga4_property: "000000000"               # GA4 property id (footer note only)
+  property_label: "yoursite"              # Friendly property name (footer note only)
+  path_filter_note: "pagePath / landingPage"  # Free-form note in footer
+
+# Path filter
+# Most GA4 exports include all locales / sections of a site. If you only want
+# to analyze a subset (e.g. "/us", "/business", or "/products"), set the prefix
+# here. Use "/" or "" to keep everything.
+path_filter:
+  prefix: "/"                             # e.g. "/us" or "/business" or "/"
+  hostname_filter: ""                     # optional: only include rows whose hostname matches; "" = no filter
+
+# Page bucket regexes — used to classify pages into themes (home / pdp / faq / search / …)
+# Anchor with ^ and use the same prefix you set above.
+# Each entry maps a bucket name to a regex.
+page_buckets:
+  home: '^/?$'
+  faq: '^/support/faq/'
+  download: '^/support/download/'
+  support_other: '^/support/'
+  pdp: '^/products/[^/]+/[^/]+/?$'
+  pdp_cat: '^/products/[^/]+/?$'
+  compare: '^/compare/'
+  search: '^/search/'
+
+# In-app webview detection
+# GA4 captures the full URL including query string. If your site embeds pages
+# inside native apps using a query parameter such as ?app=mobile, list the keys
+# / values to detect here. Each rule contributes a "App User" segment hit.
+app_traffic:
+  query_param_keys:                       # detect any of these query keys
+    - "app"
+  query_param_values:                     # if present, the value must match one of these (set [] to accept any value)
+    - "ios"
+    - "android"
+    - "mobile"
+    - "webview"
+  query_string_contains:                  # extra heuristics — substrings anywhere in query string
+    - "interfaceStyle=dark"               # iOS dark-mode webview hint
+    - "platform=android"
+
+# AI traffic referrers
+# Map a label to a list of source/medium/host substrings. preprocess.py will
+# tag any row whose source/medium/referrer contains any of the substrings.
+ai_sources:
+  ChatGPT:
+    - "chatgpt.com"
+    - "chat.openai.com"
+    - "openai.com"
+  Perplexity:
+    - "perplexity.ai"
+    - "perplexity"
+  Claude:
+    - "claude.ai"
+    - "anthropic"
+  Gemini:
+    - "gemini.google.com"
+    - "bard.google.com"
+  Copilot:
+    - "copilot.microsoft.com"
+    - "bing.com/chat"
+  You:
+    - "you.com"
+
+# Search "Other" re-bucketing
+# GA4 site-search reports often dump 30%+ traffic into a generic "Other" bucket.
+# Define regex rules to split it into meaningful sub-buckets. Order matters:
+# the first match wins.
+search_buckets:
+  - name: "Too short"
+    pattern: '^.{0,2}$'                   # 0-2 character search terms (mostly noise)
+  - name: "Model number"
+    pattern: '^[A-Za-z]{1,4}[- ]?\d{2,5}'
+  - name: "Setup help"
+    pattern: '\b(setup|install|how to|how do|configure|reset)\b'
+  - name: "Warranty / RMA"
+    pattern: '\b(warranty|rma|return|refund|replacement)\b'
+  - name: "Compatibility"
+    pattern: '\b(compatible|compatibility|work(s)? with|support(s)?)\b'
+  - name: "VPN config"
+    pattern: '\bvpn\b'
+  - name: "Login / Account"
+    pattern: '\b(login|sign in|password|account|forgot)\b'
+  - name: "App / Mobile"
+    pattern: '\b(app|ios|android|mobile|tablet)\b'
+  - name: "Generic product"
+    pattern: '\b(router|switch|access point|camera|plug|bulb|extender|mesh|wifi)\b'
+
+# Personas (used by users.html)
+# Each persona is rendered as a card on /users.html. Keep 5-7 entries.
+personas:
+  - emoji: "📱"
+    name: "Mobile Visitor"
+    sub: "On-the-go discovery and quick lookups."
+    metrics:
+      - "Mobile-first"
+      - "Short sessions"
+      - "FAQ heavy"
+    traits:
+      - "Device: 70%+ Mobile"
+      - "Path: home → search → FAQ"
+      - "Bounce: high"
+    redesign: "Mobile-first FAQ + sticky search."
+  - emoji: "🖥️"
+    name: "Desktop Researcher"
+    sub: "Deep-research before purchase."
+    metrics:
+      - "Desktop-dominant"
+      - "Long sessions"
+      - "Compare-heavy"
+    traits:
+      - "Device: 70%+ Desktop"
+      - "Path: PDP → Compare → PDP"
+      - "Pages/session: 4+"
+    redesign: "Side-by-side compare + spec downloads."
+  - emoji: "📲"
+    name: "App User (WebView)"
+    sub: "In-app browser sessions."
+    metrics:
+      - "?app=… in URL"
+      - "Mobile only"
+      - "Single-page focused"
+    traits:
+      - "Hostname or query carries app id"
+      - "Path: deep-link landing only"
+    redesign: "Detect app= and hide nav/footer."
+  - emoji: "🔁"
+    name: "Returning Customer"
+    sub: "Account / support / firmware."
+    metrics:
+      - "Returning > New"
+      - "Direct traffic"
+      - "Engaged"
+    traits:
+      - "Channel: Direct + Email"
+      - "Path: account → downloads"
+    redesign: "Faster login + recent-activity rail."
+  - emoji: "🔍"
+    name: "Search Engine Lead"
+    sub: "Organic visitor with intent."
+    metrics:
+      - "Organic"
+      - "Mid-engagement"
+      - "PDP first"
+    traits:
+      - "Channel: Organic Search"
+      - "Path: PDP → home → exit"
+    redesign: "Strong PDP CTAs + related products."
+
+# Optional: data slicing limits to keep JSON files small
+limits:
+  top_n_referrers: 50
+  top_n_search_terms: 200
+  top_n_pages: 200
+  top_n_landing: 200
+  min_sessions_referrer: 10

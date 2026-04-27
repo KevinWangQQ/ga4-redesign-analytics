@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Traffic</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head><body>
+<script>window.__PAGE__ = '/ai.html';</script>
+<main class="page">
+  <section class="hero">
+    <h1>AI traffic</h1>
+    <p class="sub">Sessions whose source/medium/referrer matches an AI provider rule in <code>config/site.yaml</code> → <code>ai_sources</code>. By default we identify ChatGPT, Perplexity, Claude, Gemini, Copilot, and You.com.</p>
+  </section>
+
+  <section class="card">
+    <h2>AI providers</h2>
+    <div id="chart-providers" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <h2>Top landing pages by provider</h2>
+    <div id="provider-pills"></div>
+    <div id="provider-detail"></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const d = await App.loadJSON('ai');
+  const providers = (d.providers || []).filter(p => p.sessions > 0);
+  if (!providers.length) {
+    document.getElementById('chart-providers').innerHTML = '<p class="muted">No AI traffic yet.</p>';
+    return;
+  }
+
+  App.chart(document.getElementById('chart-providers'), {
+    grid: { left: 110, right: 80, top: 20, bottom: 30 },
+    tooltip: { trigger: 'axis' },
+    xAxis: { type: 'value', axisLabel: { color: '#9aa3ad', fontSize: 10 } },
+    yAxis: { type: 'category', data: providers.map(p => p.label), axisLabel: { color: '#9aa3ad' } },
+    series: [
+      { name: 'Sessions', type: 'bar', data: providers.map(p => p.sessions), itemStyle: { color: '#71e2c8' }, barWidth: 18, label: { show: true, position: 'right', color: '#9aa3ad', fontSize: 11, formatter: x => App.fmtInt.format(x.value) } },
+    ],
+  });
+
+  const pills = document.getElementById('provider-pills');
+  pills.innerHTML = providers.map((p, i) => `<button class="bucket-pill" data-i="${i}" style="cursor:pointer">${p.label} <span class="dim">${App.fmtInt.format(p.sessions)}</span></button>`).join(' ');
+  const detail = document.getElementById('provider-detail');
+  function show(i) {
+    const p = providers[i];
+    detail.innerHTML = '<h3 style="margin-top:18px">' + p.label + ' · top landing pages</h3>' + App.tableRows(
+      [
+        { label: 'Path', render: r => `<code class="mono">${App.shortenPath(r.path, 50)}</code>` },
+        { label: 'Sessions', cls: 'num', render: r => App.fmtInt.format(r.sessions) },
+      ],
+      p.topLandings || []
+    );
+  }
+  pills.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-i]');
+    if (btn) show(+btn.dataset.i);
+  });
+  show(0);
+})();
+</script>
+</body></html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head><body>
+<script>window.__PAGE__ = '/support.html';</script>
+<main class="page">
+  <section class="hero">
+    <h1>Support readability</h1>
+    <p class="sub">Many GA4 reports show support pages as numeric IDs (e.g. <code>/support/faq/123</code>). This page joins each path with its <code>pageTitle</code> so you can read what users actually visited.</p>
+  </section>
+
+  <section class="card">
+    <h2>Top FAQ pages — readable</h2>
+    <p class="sub">Source: <code>56_pdp_pages.csv</code> (pagePath × pageTitle), filtered to the FAQ regex bucket.</p>
+    <div id="tbl-faq"></div>
+  </section>
+</main>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const d = await App.loadJSON('support');
+  const faq = d.faq || [];
+  if (!faq.length) {
+    document.getElementById('tbl-faq').innerHTML = '<p class="muted">No FAQ rows matched. Check <code>page_buckets.faq</code> regex in <code>config/site.yaml</code>.</p>';
+    return;
+  }
+  document.getElementById('tbl-faq').innerHTML = App.tableRows(
+    [
+      { label: 'Path', render: r => `<code class="mono">${App.shortenPath(r.path, 38)}</code>` },
+      { label: 'Title', key: 'title' },
+      { label: 'PV', cls: 'num', render: r => App.fmtInt.format(r.pv) },
+      { label: 'Sessions', cls: 'num', render: r => App.fmtInt.format(r.sessions) },
+      { label: 'Engagement', cls: 'num', render: r => App.pct(r.engagementRate) },
+    ],
+    faq.slice(0, 100)
+  );
+})();
+</script>
+</body></html>

@@ -1,0 +1,73 @@
+landingPage,sessionDefaultChannelGroup,sessions,engagedSessions,screenPageViews,engagementRate
+/products/widgets/widget-2000,Direct,1129,456,2585,0.4039
+/products/widgets/widget-2000,Organic Search,1999,1152,3030,0.5763
+/products/widgets/widget-2000,Email,2223,924,4983,0.4157
+/products/widgets/widget-3000,Paid Search,3951,2111,7356,0.5343
+/products/widgets/widget-3000,Organic Search,4913,2125,9844,0.4325
+/products/widgets/widget-3000,Email,405,250,975,0.6173
+/products/widgets/widget-pro,Email,3802,2254,5821,0.5928
+/products/widgets/widget-pro,Paid Search,3973,2599,7653,0.6542
+/products/widgets/widget-pro,Referral,934,510,2250,0.5460
+/products/gadgets/gadget-mini,Organic Search,1265,530,2245,0.4190
+/products/gadgets/gadget-mini,(Other),4845,2735,8843,0.5645
+/products/gadgets/gadget-mini,Referral,4943,2763,9657,0.5590
+/products/gadgets/gadget-max,Paid Search,987,647,2122,0.6555
+/products/gadgets/gadget-max,Organic Social,4566,2813,7830,0.6161
+/products/gadgets/gadget-max,Organic Search,3749,2498,7174,0.6663
+/products/services/service-cloud,(Other),3457,2139,6265,0.6187
+/products/services/service-cloud,Organic Social,2610,1564,4891,0.5992
+/products/services/service-cloud,Email,1300,787,2566,0.6054
+/products/services/service-enterprise,Organic Search,3587,1538,8030,0.4288
+/products/services/service-enterprise,(Other),1115,632,2326,0.5668
+/products/services/service-enterprise,Email,4650,2643,10090,0.5684
+/support/faq/101,Organic Social,471,325,989,0.6900
+/support/faq/101,Referral,2930,1263,5881,0.4311
+/support/faq/101,(Other),1317,786,2270,0.5968
+/support/faq/102,Organic Search,3061,1329,5444,0.4342
+/support/faq/102,Referral,1902,1221,4460,0.6420
+/support/faq/102,Paid Search,4610,1880,11198,0.4078
+/support/faq/103,(Other),287,130,632,0.4530
+/support/faq/103,Email,2581,1745,4777,0.6761
+/support/faq/103,Referral,1536,1015,3173,0.6608
+/support/faq/200,Organic Social,301,128,611,0.4252
+/support/faq/200,Organic Search,3131,1646,5763,0.5257
+/support/faq/200,Direct,3081,1520,5620,0.4933
+/support/download/firmware-2000,Paid Search,480,214,1082,0.4458
+/support/download/firmware-2000,(Other),457,275,809,0.6018
+/support/download/firmware-2000,Organic Search,3523,1922,6841,0.5456
+/support/download/firmware-3000,Referral,982,494,1581,0.5031
+/support/download/firmware-3000,Direct,4908,2679,10636,0.5458
+/support/download/firmware-3000,Paid Search,422,196,1048,0.4645
+/support/contact,Organic Search,2519,1721,5711,0.6832
+/support/contact,(Other),2143,1043,3471,0.4867
+/support/contact,Direct,4124,2573,6910,0.6239
+/support/warranty,Organic Social,4148,2354,8993,0.5675
+/support/warranty,Paid Search,2951,1244,6969,0.4216
+/support/warranty,Direct,396,210,776,0.5303
+/,Organic Search,3566,2039,7879,0.5718
+/,Referral,3471,1689,6612,0.4866
+/,Paid Search,2710,1223,6633,0.4513
+/about,Organic Social,771,409,1238,0.5305
+/about,Email,3619,2086,7324,0.5764
+/about,Referral,3292,2176,7393,0.6610
+/contact,Direct,675,373,1089,0.5526
+/contact,Referral,4227,1936,9621,0.4580
+/contact,(Other),2926,1808,6785,0.6179
+/blog,(Other),892,395,1513,0.4428
+/blog,Direct,4984,2222,11259,0.4458
+/blog,Email,667,302,1515,0.4528
+/blog/intro-to-widgets,Organic Social,4797,2564,11628,0.5345
+/blog/intro-to-widgets,(Other),4674,2771,11622,0.5929
+/blog/intro-to-widgets,Paid Search,2697,1778,5737,0.6593
+/compare/widget-2000-vs-widget-3000,Direct,3891,2072,7014,0.5325
+/compare/widget-2000-vs-widget-3000,Organic Social,2300,1328,4259,0.5774
+/compare/widget-2000-vs-widget-3000,Organic Search,657,323,1282,0.4916
+/search/?q=setup,Organic Search,678,402,1679,0.5929
+/search/?q=setup,Referral,789,461,1583,0.5843
+/search/?q=setup,Email,3840,2204,9424,0.5740
+/products/widgets,Email,4733,2818,8621,0.5954
+/products/widgets,Organic Search,3946,2171,9698,0.5502
+/products/widgets,Organic Social,3740,1612,8972,0.4310
+/products/gadgets,Referral,4183,2484,6438,0.5938
+/products/gadgets,Email,3636,2535,7359,0.6972
+/products/gadgets,Organic Search,1350,687,3264,0.5089

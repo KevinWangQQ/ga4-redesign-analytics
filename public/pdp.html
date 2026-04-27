@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDP</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head><body>
+<script>window.__PAGE__ = '/pdp.html';</script>
+<main class="page">
+  <section class="hero">
+    <h1>Product Detail Pages</h1>
+    <p class="sub">Pages matched by the <code>pdp</code> regex bucket in <code>config/site.yaml</code>. Sort by PV to find SEO landings; check engagement to see which ones convert.</p>
+  </section>
+  <section class="card">
+    <h2>Top PDP pages</h2>
+    <div id="tbl-pdp"></div>
+  </section>
+</main>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const d = await App.loadJSON('pdp');
+  const pages = d.pages || [];
+  if (!pages.length) {
+    document.getElementById('tbl-pdp').innerHTML = '<p class="muted">No PDP pages matched. Tweak the <code>pdp</code> regex in <code>config/site.yaml</code> → <code>page_buckets</code>.</p>';
+    return;
+  }
+  document.getElementById('tbl-pdp').innerHTML = App.tableRows(
+    [
+      { label: 'Path', render: r => `<code class="mono">${App.shortenPath(r.path, 40)}</code>` },
+      { label: 'PV', cls: 'num', render: r => App.fmtInt.format(r.pv) },
+      { label: 'Sessions', cls: 'num', render: r => App.fmtInt.format(r.sessions) },
+      { label: 'Engagement', cls: 'num', render: r => App.pct(r.engagementRate) },
+      { label: 'Avg duration', cls: 'num', render: r => App.fmtDur(r.avgSessionDuration) },
+    ],
+    pages.slice(0, 50)
+  );
+})();
+</script>
+</body></html>

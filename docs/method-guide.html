@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Kevin Wang · 2026" />
+  <title>GA4 Redesign Analytics — Method Guide</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.min.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">GA4 Redesign Analytics — Method Guide</h1>
+<p class="subtitle">A self-serve methodology for analyzing GA4 data
+through a redesign lens</p>
+<p class="author">Kevin Wang · 2026</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#overview" id="toc-overview">1. Overview</a></li>
+<li><a href="#architecture" id="toc-architecture">2.
+Architecture</a></li>
+<li><a href="#the-18-ga4-slices" id="toc-the-18-ga4-slices">3. The 18
+GA4 slices</a></li>
+<li><a href="#the-9-themes" id="toc-the-9-themes">4. The 9 themes</a>
+<ul>
+<li><a href="#personas-users.html" id="toc-personas-users.html">4.1
+Personas (<code>/users.html</code>)</a></li>
+<li><a href="#journey-sankey-journey.html"
+id="toc-journey-sankey-journey.html">4.2 Journey Sankey
+(<code>/journey.html</code>)</a></li>
+<li><a href="#support-readability-support.html"
+id="toc-support-readability-support.html">4.3 Support readability
+(<code>/support.html</code>)</a></li>
+<li><a href="#in-app-webview-traffic-app-traffic.html"
+id="toc-in-app-webview-traffic-app-traffic.html">4.4 In-app webview
+traffic (<code>/app-traffic.html</code>)</a></li>
+<li><a href="#trends-trends.html" id="toc-trends-trends.html">4.5 Trends
+(<code>/trends.html</code>)</a></li>
+<li><a href="#pdp-pdp.html" id="toc-pdp-pdp.html">4.6 PDP
+(<code>/pdp.html</code>)</a></li>
+<li><a href="#search-re-bucketing-search.html"
+id="toc-search-re-bucketing-search.html">4.7 Search re-bucketing
+(<code>/search.html</code>)</a></li>
+<li><a href="#ai-traffic-ai.html" id="toc-ai-traffic-ai.html">4.8 AI
+traffic (<code>/ai.html</code>)</a></li>
+<li><a href="#distribution-distribution.html"
+id="toc-distribution-distribution.html">4.9 Distribution
+(<code>/distribution.html</code>)</a></li>
+</ul></li>
+<li><a href="#method-highlights" id="toc-method-highlights">5. Method
+highlights</a>
+<ul>
+<li><a href="#in-app-webview-detection-via-query-string"
+id="toc-in-app-webview-detection-via-query-string">5.1 In-app webview
+detection via query string</a></li>
+<li><a href="#faq-readability-join" id="toc-faq-readability-join">5.2
+FAQ readability join</a></li>
+<li><a href="#search-term-regex-chain"
+id="toc-search-term-regex-chain">5.3 Search-term regex chain</a></li>
+<li><a href="#ai-referrer-rules-as-substring-matches"
+id="toc-ai-referrer-rules-as-substring-matches">5.4 AI referrer rules as
+substring matches</a></li>
+<li><a href="#sankey-at-the-bucket-level-not-the-page-level"
+id="toc-sankey-at-the-bucket-level-not-the-page-level">5.5 Sankey at the
+bucket level, not the page level</a></li>
+</ul></li>
+<li><a href="#tech-stack" id="toc-tech-stack">6. Tech stack</a></li>
+<li><a href="#adapting-to-a-b2b-site" id="toc-adapting-to-a-b2b-site">7.
+Adapting to a B2B site</a></li>
+<li><a href="#reference-implementation"
+id="toc-reference-implementation">8. Reference implementation</a></li>
+<li><a href="#self-serve-checklist" id="toc-self-serve-checklist">9.
+Self-serve checklist</a></li>
+</ul>
+</nav>
+<h1 id="overview">1. Overview</h1>
+<p>This guide describes the methodology behind the <strong>GA4 Redesign
+Analytics</strong> dashboard template (<a
+href="https://github.com/KevinWangQQ/ga4-redesign-analytics">github.com/KevinWangQQ/ga4-redesign-analytics</a>).</p>
+<p>It is built for one job: <strong>make a GA4 dataset speak to redesign
+decisions, not just to traffic reporting.</strong> That means surfacing
+user intent, page-bucket flow, support-vs-marketing balance, AI-search
+momentum, and the in-app webview traffic that GA4 silently mixes into
+“web” sessions. A reference implementation built on ~30 days of US
+traffic for a consumer brand site is live and public; the template here
+strips out the brand-specific bits so any team can run it on their own
+GA4 property in an afternoon.</p>
+<p>The dashboard is <strong>static</strong> — Python preprocesses CSVs
+into small JSON files, and ECharts renders them in the browser. No
+backend, no auth, no database. You can host it on Cloudflare Pages,
+Netlify, GitHub Pages, or behind any internal HTTP server.</p>
+<hr />
+<h1 id="architecture">2. Architecture</h1>
+<pre><code>GA4
+  → 18 dimension slices (CSV)
+    → scripts/preprocess.py  (config-driven)
+      → public/data/*.json
+        → public/*.html + ECharts
+          → static host</code></pre>
+<p>Three opinions baked in:</p>
+<ol type="1">
+<li><strong>CSVs as the contract.</strong> GA4 BigQuery exports, the GA4
+Data API, and the GA4 UI all produce CSV-shaped output. Keep CSVs as the
+boundary and the dashboard never has to talk to Google directly.</li>
+<li><strong>Build-time, not request-time.</strong> The browser fetches
+small JSON files (each ~5-50 KB after the heaviest reductions). No SQL
+at runtime, no loading icons, no backend. Refresh = re-run
+preprocess.</li>
+<li><strong>One config file owns the site-specific logic.</strong> Path
+filters, page-bucket regexes, AI provider rules, search re-bucketing
+rules, and personas all live in <code>config/site.yaml</code>.
+Customizing for a new site means editing YAML, not Python.</li>
+</ol>
+<hr />
+<h1 id="the-18-ga4-slices">3. The 18 GA4 slices</h1>
+<p>Names below are the <strong>logical keys</strong> in
+<code>config/csv_mapping.yaml</code>. The actual filenames are arbitrary
+— the mapping translates them to keys.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>daily</code></td>
+<td>Daily users / sessions / PV / engagement (the headline KPIs).</td>
+</tr>
+<tr>
+<td><code>daily_new_vs_returning</code></td>
+<td>New vs returning ratio over time, plus the <code>(not set)</code>
+noise band.</td>
+</tr>
+<tr>
+<td><code>channel</code></td>
+<td>Default Channel Group bar — but check it against
+<code>referrers</code> because GA4 tags AI search inconsistently.</td>
+</tr>
+<tr>
+<td><code>source_medium</code></td>
+<td>Source × medium. Used for the AI tagging pass.</td>
+</tr>
+<tr>
+<td><code>referrers</code></td>
+<td>Raw <code>pageReferrer</code>. The cleanest place to detect AI
+traffic.</td>
+</tr>
+<tr>
+<td><code>first_source</code></td>
+<td>First-touch attribution — how a user <em>first</em> arrived.</td>
+</tr>
+<tr>
+<td><code>ai_sources</code></td>
+<td>A pre-filtered slice of AI-host referrers × landing page.</td>
+</tr>
+<tr>
+<td><code>device</code></td>
+<td>Mobile/desktop/tablet split with engagement-rate side-by-side.</td>
+</tr>
+<tr>
+<td><code>day_of_week</code></td>
+<td>Behavioral cyclicality. Useful for B2B sites with strong weekday
+peaks.</td>
+</tr>
+<tr>
+<td><code>landing_x_channel</code></td>
+<td>Where each channel’s traffic actually lands.</td>
+</tr>
+<tr>
+<td><code>page_x_device</code></td>
+<td>Per-page device split.</td>
+</tr>
+<tr>
+<td><code>flow_prev_next</code></td>
+<td>Page-to-page transition counts (from GA4’s prev/next
+dimensions).</td>
+</tr>
+<tr>
+<td><code>landing_second_page</code></td>
+<td>Landing → second page. The Sankey input.</td>
+</tr>
+<tr>
+<td><code>landing_query_full</code></td>
+<td><strong>Critical.</strong> <code>landingPagePlusQueryString</code>
+reveals in-app webview traffic via <code>?app=…</code>.</td>
+</tr>
+<tr>
+<td><code>page_engagement_full</code></td>
+<td>Per-page engagement rate, PV, sessions, avg duration.</td>
+</tr>
+<tr>
+<td><code>source_x_device</code></td>
+<td>Source × device — used for AI-vs-Google device-mix comparisons.</td>
+</tr>
+<tr>
+<td><code>search_terms_full</code></td>
+<td>Site-search terms with event count.</td>
+</tr>
+<tr>
+<td><code>weekly_page_trend</code></td>
+<td>Page × ISO week — the input to risers/fallers.</td>
+</tr>
+<tr>
+<td><code>landing_device_source</code></td>
+<td>Landing × device × source.</td>
+</tr>
+<tr>
+<td><code>pdp_pages</code></td>
+<td><strong><code>pagePath</code> × <code>pageTitle</code></strong> —
+solves the FAQ readability problem.</td>
+</tr>
+</tbody>
+</table>
+<p>You don’t strictly need all 18 to run the dashboard —
+<code>preprocess.py</code> will skip any slice that’s missing and the
+dependent panel will show a “no data” hint instead.</p>
+<hr />
+<h1 id="the-9-themes">4. The 9 themes</h1>
+<h2 id="personas-users.html">4.1 Personas
+(<code>/users.html</code>)</h2>
+<p>Default GA4 user-typing is <code>new</code> vs
+<code>returning</code>. Useful for cohort retention, useless for
+redesign — a returning visitor who downloads firmware once a quarter
+shares almost nothing with a returning visitor who reads compare pages
+every week.</p>
+<p>The template defines personas in <code>config/site.yaml</code> →
+<code>personas</code>. Each persona has metrics, traits, and a one-line
+<strong>redesign implication</strong>. The page also shows a treemap of
+where landing traffic actually goes, by page bucket — so you can see
+whether your “Driver Downloader” persona is real (5%+ of landings hit
+<code>/support/download/</code>?) or wishful thinking.</p>
+<blockquote>
+<p>Recommended: define 4-7 personas; more becomes unreadable. Fight the
+urge to write a persona for every edge case.</p>
+</blockquote>
+<h2 id="journey-sankey-journey.html">4.2 Journey Sankey
+(<code>/journey.html</code>)</h2>
+<p>Tabular page-to-page flow data is unreadable past 20 rows. A Sankey
+converts it into a single picture of <em>where landing traffic ends up
+after one click</em>.</p>
+<p>The trick is to first classify both sides into <strong>page
+buckets</strong> (home, FAQ, PDP, search, etc.) before drawing the
+Sankey. Page-level Sankeys are too noisy. Bucket-level Sankeys reveal
+things like “70% of organic landing on PDP exits straight to support” —
+which is a redesign brief.</p>
+<h2 id="support-readability-support.html">4.3 Support readability
+(<code>/support.html</code>)</h2>
+<p>Most GA4 support pages look like <code>/support/faq/12345</code>. To
+know whether visitors are reading “How do I reset my router” or “What
+does the LED color mean”, you need the <strong><code>pageTitle</code>
+for each numeric path</strong>. That’s why <code>pdp_pages</code>
+(despite the name) joins <code>pagePath</code> × <code>pageTitle</code>
+— feed it the FAQ regex bucket and you get a readable top-100 FAQ
+list.</p>
+<p>This single join is often the first “wait, that’s why so many people
+search for X?” moment for a redesign team.</p>
+<h2 id="in-app-webview-traffic-app-traffic.html">4.4 In-app webview
+traffic (<code>/app-traffic.html</code>)</h2>
+<p>If your brand has a native app that embeds web pages (firmware
+download flows, account pages, status help), GA4 silently records those
+embedded views as “web” sessions. They have a different UX (no nav, no
+footer, dark mode, mobile-only) and pollute every web metric.</p>
+<p>The detection rule is dirt simple: native apps usually append a query
+parameter to the URL — <code>?app=ios</code>, <code>?app=android</code>,
+<code>?app=mobile</code>, or app-specific markers like
+<code>interfaceStyle=dark</code>. The template lets you list those keys
+and values in <code>config/site.yaml</code> → <code>app_traffic</code>.
+Anything matching is split into its own bucket.</p>
+<p>Expect 3-15% of “web” sessions to actually be webview, depending on
+how aggressively your app links out.</p>
+<h2 id="trends-trends.html">4.5 Trends (<code>/trends.html</code>)</h2>
+<p>Weekly aggregates plus top risers / fallers. The risers are usually
+one of: - New product launch SEO finally indexing - An external mention
+(news article, AI search, social) - A new internal link - A bug that
+drove traffic to a 404 (yes, really)</p>
+<p>The fallers are usually deprecated content getting outranked, or an
+experiment that broke a navigation path. Either way, “page X dropped 60%
+week-over-week” is a concrete redesign question.</p>
+<h2 id="pdp-pdp.html">4.6 PDP (<code>/pdp.html</code>)</h2>
+<p>Top product pages by PV, sessions, engagement rate, and average
+duration. The pattern to watch for: pages with <strong>high PV + low
+engagement + short duration</strong>. Those are SEO landings that don’t
+connect to a buying flow. Redesign target: better related-product rails,
+clearer CTAs, faster spec scanning.</p>
+<h2 id="search-re-bucketing-search.html">4.7 Search re-bucketing
+(<code>/search.html</code>)</h2>
+<p>GA4’s site-search categorization dumps everything it doesn’t
+recognize into a generic “Other” bucket — frequently 30%+ of total
+search volume. That bucket is hiding actionable signal: model numbers,
+setup help, warranty/RMA, login problems, compatibility questions,
+generic product names (“router”, “camera”).</p>
+<p>The template re-classifies the entire term list with a <strong>regex
+chain</strong> in <code>config/site.yaml</code> →
+<code>search_buckets</code> (first match wins). Goal: drag “Other” below
+10%, then look at what dominates the remaining buckets. Every dominant
+bucket is either a piece of content the redesign should surface, or a UX
+problem the redesign should fix.</p>
+<h2 id="ai-traffic-ai.html">4.8 AI traffic (<code>/ai.html</code>)</h2>
+<p>LLM-driven search (ChatGPT, Perplexity, Claude, Gemini, Copilot,
+You.com) is now a measurable channel for any brand site. GA4’s Default
+Channel Group does <em>not</em> recognize most AI hosts, so they hide
+inside “Referral” or “Direct” — invisible unless you go look.</p>
+<p>The template’s solution: substring-match
+source/medium/<code>pageReferrer</code> against a list of known AI hosts
+(configurable in <code>config/site.yaml</code> →
+<code>ai_sources</code>) and tag every matching session. Then split by
+provider, and look at:</p>
+<ul>
+<li><strong>Share</strong> — small (1-5%) but rapidly growing for most
+brands.</li>
+<li><strong>Top landing pages</strong> — AI users often land on PDPs and
+“what is X” articles, not the homepage.</li>
+<li><strong>Engagement rate</strong> — typically <em>higher</em> than
+Google organic, because AI sends pre-qualified intent.</li>
+</ul>
+<p>For a redesign, this is the channel where the
+SEO-vs-content-marketing tradeoff is being rewritten in real time.
+Underweight it at your own risk.</p>
+<h2 id="distribution-distribution.html">4.9 Distribution
+(<code>/distribution.html</code>)</h2>
+<p>The simplest theme but often the most jarring: <strong>PV share by
+page bucket</strong>. Many brand teams find their homepage gets &lt;10%
+of pageviews while support pages get 50%+. That’s not a problem — but it
+absolutely changes what “the website” means for the redesign.</p>
+<hr />
+<h1 id="method-highlights">5. Method highlights</h1>
+<p>Five techniques worth lifting on their own:</p>
+<h2 id="in-app-webview-detection-via-query-string">5.1 In-app webview
+detection via query string</h2>
+<p><code>?app=…</code> and <code>interfaceStyle=dark</code> are
+dirt-simple but reliable. Define them in config, run preprocess, get a
+real “App vs Web” split. Far more reliable than User-Agent sniffing.</p>
+<h2 id="faq-readability-join">5.2 FAQ readability join</h2>
+<p><code>pagePath</code> × <code>pageTitle</code> is a single GA4
+dimension pair, but it solves the entire “why does my support data look
+like serial numbers” problem. Always include this slice.</p>
+<h2 id="search-term-regex-chain">5.3 Search-term regex chain</h2>
+<p>A 10-line list of <code>(name, regex)</code> pairs, first-match-wins,
+eliminates the “Other” black hole. Tune the list once per quarter as new
+search trends emerge.</p>
+<h2 id="ai-referrer-rules-as-substring-matches">5.4 AI referrer rules as
+substring matches</h2>
+<p>Don’t try to be clever with regex on AI sources. A flat list of host
+substrings (<code>chatgpt.com</code>, <code>perplexity.ai</code>,
+<code>claude.ai</code>, etc.) is faster to maintain and easier to audit
+than parsed referrer URLs. Add new hosts as the LLM landscape
+shifts.</p>
+<h2 id="sankey-at-the-bucket-level-not-the-page-level">5.5 Sankey at the
+bucket level, not the page level</h2>
+<p>Page-to-page Sankeys with hundreds of nodes are unreadable. Always
+classify both ends into ~8-10 buckets first. The bucket-level Sankey is
+the picture you want; keep a page-level table next to it for when
+somebody asks “but specifically which pages?”.</p>
+<hr />
+<h1 id="tech-stack">6. Tech stack</h1>
+<ul>
+<li><strong>Python 3.11+</strong> with the standard library and PyYAML
+(one dependency, by design).</li>
+<li><strong>Static HTML + ECharts</strong> for the frontend. ECharts
+because Sankey + Treemap support is far better than Chart.js, and the
+dark-mode default looks good without theming work.</li>
+<li><strong>No build tooling.</strong> No Next.js, no Tailwind, no
+compile step. Browsers fetch the JSON, render with JS. Deploy = upload
+the <code>public/</code> folder.</li>
+<li><strong>Cloudflare Pages</strong> for hosting (free tier is plenty).
+Netlify, GitHub Pages, S3+CloudFront, or any internal HTTP server work
+identically.</li>
+</ul>
+<hr />
+<h1 id="adapting-to-a-b2b-site">7. Adapting to a B2B site</h1>
+<p>The reference implementation is a consumer brand site. B2B has a
+different shape:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Consumer (default)</th>
+<th>B2B (typical)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Personas</strong></td>
+<td>Mobile Visitor, Desktop Researcher, App User, Returning Customer,
+Search Lead</td>
+<td>Reseller, IT Pro, SMB Owner, Procurement, Existing Customer</td>
+</tr>
+<tr>
+<td><strong>PDP</strong></td>
+<td>Single product per page</td>
+<td>Datasheets, config guides, comparison matrices, solution pages</td>
+</tr>
+<tr>
+<td><strong>Support content</strong></td>
+<td>FAQ, firmware downloads, contact</td>
+<td>Documentation, deployment guides, knowledge base, release notes</td>
+</tr>
+<tr>
+<td><strong>AI share</strong></td>
+<td>1-5%, rising fast</td>
+<td>Lower (often &lt;1%) — buyers still trust direct vendor
+research</td>
+</tr>
+<tr>
+<td><strong>Channel mix</strong></td>
+<td>Heavy organic + paid + social</td>
+<td>Heavy direct + organic + email; light paid; long sales cycle</td>
+</tr>
+<tr>
+<td><strong>In-app webview</strong></td>
+<td>Significant (consumer apps embed firmware/account flows)</td>
+<td>Usually negligible</td>
+</tr>
+<tr>
+<td><strong>Gated content</strong></td>
+<td>Rare</td>
+<td>Very common — whitepapers, case studies, demos behind forms</td>
+</tr>
+</tbody>
+</table>
+<p>For B2B, the recommended template adjustments are:</p>
+<ol type="1">
+<li><strong>Rewrite <code>personas</code></strong> to the
+buying-committee shape above.</li>
+<li><strong>Add a <code>gated</code> page bucket</strong> for
+whitepapers and demos. These are the highest-intent landings on most B2B
+sites and deserve their own treatment.</li>
+<li><strong>Drop in-app webview</strong> unless you have a reseller
+portal app — usually not relevant.</li>
+<li><strong>Expect AI volume to be small</strong> but don’t skip the
+page; share is rising and the landing-page mix tells you what AI thinks
+your products <em>are</em>.</li>
+<li><strong>Add a <code>solution</code> bucket</strong> alongside
+<code>pdp</code> if your site has both product pages and solution /
+use-case pages. They behave very differently.</li>
+</ol>
+<p>The pipeline doesn’t change. Only the regexes and the persona
+definitions do.</p>
+<hr />
+<h1 id="reference-implementation">8. Reference implementation</h1>
+<p>Reference dashboard built on ~30 days of US consumer-brand traffic:
+<strong><a
+href="https://tplink-us-redesign-analytics.pages.dev">https://tplink-us-redesign-analytics.pages.dev</a></strong></p>
+<p>GitHub repo (this template): <strong><a
+href="https://github.com/KevinWangQQ/ga4-redesign-analytics">https://github.com/KevinWangQQ/ga4-redesign-analytics</a></strong></p>
+<p>The reference dashboard uses real but public site traffic; the GitHub
+template ships only the code, the configuration scaffolding, and a
+synthetic-data generator — no real traffic data.</p>
+<hr />
+<h1 id="self-serve-checklist">9. Self-serve checklist</h1>
+<ol type="1">
+<li><label><input type="checkbox" />Decide your data source: BigQuery
+export (best), GA4 Data API (good), GA4 UI export (one-shot
+only).</label></li>
+<li><label><input type="checkbox" />Pull the 18 slices listed in section
+3 into a folder.</label></li>
+<li><label><input type="checkbox" />Clone the repo and
+<code>pip install pyyaml</code>.</label></li>
+<li><label><input
+type="checkbox" /><code>python3 scripts/generate_sample_data.py --out sample_data</code>
+then run preprocess against it — confirms the pipeline works before you
+touch real data.</label></li>
+<li><label><input type="checkbox" />Copy
+<code>config/site.yaml.example</code> → <code>config/site.yaml</code>.
+Edit:</label>
+<ul>
+<li>Site name, GA4 property ID, data window.</li>
+<li><code>path_filter.prefix</code> if you only want a subset of your
+site.</li>
+<li><code>page_buckets</code> regexes for <em>your</em> URL
+structure.</li>
+<li><code>app_traffic</code> rules if your native app embeds web
+pages.</li>
+<li><code>ai_sources</code> (defaults are good — add new providers as
+needed).</li>
+<li><code>search_buckets</code> regex chain — start with the defaults
+and add domain-specific buckets as you go.</li>
+<li><code>personas</code> — define 4-7 for the redesign team.</li>
+</ul></li>
+<li><label><input type="checkbox" />Drop your real CSVs into
+<code>data/</code>. Edit <code>config/csv_mapping.yaml</code> if your
+filenames differ.</label></li>
+<li><label><input type="checkbox" />Run
+<code>python3 scripts/preprocess.py --data data --config config/site.yaml --mapping config/csv_mapping.yaml</code>.</label></li>
+<li><label><input type="checkbox" />Preview locally with
+<code>python3 -m http.server 8000 --directory public</code>. Open
+<code>http://localhost:8000</code>.</label></li>
+<li><label><input type="checkbox" />Deploy to Cloudflare Pages (or any
+static host).</label></li>
+<li><label><input type="checkbox" />Iterate the YAML — most of the value
+comes from tuning regexes and personas to your actual site, not from
+running the pipeline once.</label></li>
+</ol>
+<p>The whole cycle is a half-day of work the first time and 30 minutes
+for every refresh after.</p>
+</body>
+</html>

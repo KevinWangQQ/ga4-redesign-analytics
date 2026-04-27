@@ -1,0 +1,12 @@
+firstUserSource,firstUserMedium,totalUsers,newUsers,sessions,engagedSessions,engagementRate
+google,organic,19044,16576,22320,9904,0.4437
+(direct),(none),20471,18786,27592,12698,0.4602
+bing,organic,19608,14427,25185,11673,0.4635
+chatgpt.com,referral,8866,7684,12940,6681,0.5163
+perplexity.ai,referral,9925,8628,11544,5892,0.5104
+claude.ai,referral,11823,11195,14420,9236,0.6405
+gemini.google.com,referral,23120,17629,33249,14955,0.4498
+facebook.com,referral,13105,11969,14974,7417,0.4953
+reddit.com,referral,12262,10345,18357,8697,0.4738
+youtube.com,referral,27698,23946,33508,18143,0.5415
+newsletter,email,22972,20550,34215,21475,0.6276

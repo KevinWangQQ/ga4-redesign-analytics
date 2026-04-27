@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Overview</title>
+<meta name="description" content="GA4 Redesign Analytics — overview, channel mix, AI traffic, device split.">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+</head>
+<body>
+<script>window.__PAGE__ = '/';</script>
+<main class="page">
+  <section class="hero">
+    <h1 id="hero-title">GA4 Redesign Analytics</h1>
+    <p class="sub" id="hero-sub">
+      Interactive dashboard for evaluating a website redesign with GA4 data.
+      Nine themes covering sources, journey, search, support, PDP, AI traffic, app webview traffic, trends, and traffic distribution.
+    </p>
+    <div class="meta" id="hero-meta"></div>
+  </section>
+
+  <section id="kpis" class="kpis"></section>
+
+  <section id="traffic-source" class="card">
+    <h2>Traffic sources</h2>
+    <p class="sub">Channel mix over the data window. Click chart or list to drill into <a href="/sources.html">Sources</a>.</p>
+    <div class="sources-flex">
+      <div id="source-donut" class="chart" title="Click to open Sources"></div>
+      <div class="sources-list">
+        <h3>Top 5 source / medium</h3>
+        <ul id="source-top" class="sources-top"></ul>
+      </div>
+    </div>
+    <div class="ai-highlight">
+      <span class="ai-tag">AI</span>
+      <span class="ai-text" id="ai-highlight-text">AI search referrals (ChatGPT / Perplexity / Claude / Gemini): <b>—</b> sessions</span>
+      <a href="/ai.html">AI breakdown →</a>
+    </div>
+    <div class="sources-footer-link">
+      <a href="/sources.html">Open full sources analysis →</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>The 9 themes</h2>
+    <p class="sub">Click a card to jump to its theme. Each is data + chart + redesign-relevant takeaways.</p>
+    <div class="feedback-grid">
+      <a class="feedback-card" href="/users.html">
+        <span class="num">#1</span>
+        <span class="title">User personas</span>
+        <span class="desc">Segment visitors by source × device × landing × intent. Each persona is a redesign brief.</span>
+        <span class="go">→ Users</span>
+      </a>
+      <a class="feedback-card" href="/journey.html">
+        <span class="num">#2</span>
+        <span class="title">User journey · Sankey</span>
+        <span class="desc">Page-bucket flows (home / FAQ / PDP / search). Shows where landing traffic actually goes.</span>
+        <span class="go">→ Journey</span>
+      </a>
+      <a class="feedback-card" href="/support.html">
+        <span class="num">#3</span>
+        <span class="title">Support readability</span>
+        <span class="desc">FAQ pages joined with <code>pageTitle</code>, so numeric IDs become readable headlines.</span>
+        <span class="go">→ Support</span>
+      </a>
+      <a class="feedback-card" href="/app-traffic.html">
+        <span class="num">#4</span>
+        <span class="title">In-app webview traffic</span>
+        <span class="desc">Detect <code>?app=…</code> query params to split native-app webview from real web visits.</span>
+        <span class="go">→ App Traffic</span>
+      </a>
+      <a class="feedback-card" href="/trends.html">
+        <span class="num">#5</span>
+        <span class="title">Weekly trends</span>
+        <span class="desc">Top risers / fallers, weekly aggregates, anomaly hints over the data window.</span>
+        <span class="go">→ Trends</span>
+      </a>
+      <a class="feedback-card" href="/pdp.html">
+        <span class="num">#6</span>
+        <span class="title">Product Detail (PDP)</span>
+        <span class="desc">PV, engagement, and avg duration for product pages. Find SEO landings that don't convert.</span>
+        <span class="go">→ PDP</span>
+      </a>
+      <a class="feedback-card" href="/search.html">
+        <span class="num">#7</span>
+        <span class="title">Search re-bucketing</span>
+        <span class="desc">Re-classify "Other" search terms with regex rules: model numbers, setup, warranty, login, etc.</span>
+        <span class="go">→ Search</span>
+      </a>
+      <a class="feedback-card" href="/ai.html">
+        <span class="num">#8</span>
+        <span class="title">AI traffic sources</span>
+        <span class="desc">ChatGPT / Perplexity / Claude / Gemini: how much, where they land, how they engage.</span>
+        <span class="go">→ AI</span>
+      </a>
+      <a class="feedback-card" href="/distribution.html">
+        <span class="num">#9</span>
+        <span class="title">Traffic distribution</span>
+        <span class="desc">Where the traffic actually lands — share by page bucket: home / support / PDP / search / etc.</span>
+        <span class="go">→ Distribution</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Daily activity</h2>
+      <p class="sub">Active users / sessions / pageviews. Engagement rate on the right axis.</p>
+      <div id="chart-daily" class="chart"></div>
+    </section>
+    <section class="card">
+      <h2>Device split</h2>
+      <p class="sub">Mobile share + engagement-rate gap is one of the most actionable redesign signals.</p>
+      <div id="chart-device" class="chart"></div>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>New vs Returning</h2>
+      <p class="sub">Returning visitors typically engage longer; "(not set)" rows usually = analytics noise.</p>
+      <div id="chart-nvr" class="chart short"></div>
+    </section>
+    <section class="card">
+      <h2>Day of week</h2>
+      <p class="sub">Identify whether weekday vs weekend behavior differs enough to drive copy or CTA changes.</p>
+      <div id="chart-dow" class="chart short"></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const [meta, d, sources, ai] = await Promise.all([
+    App.loadJSON('meta').catch(() => ({})),
+    App.loadJSON('overview'),
+    App.loadJSON('sources'),
+    App.loadJSON('ai').catch(() => null),
+  ]);
+  const t = d.totals;
+
+  // Hero meta
+  const heroMeta = document.getElementById('hero-meta');
+  heroMeta.innerHTML = [
+    meta.dataWindow ? `<span>Window <b>${meta.dataWindow}</b></span>` : '',
+    meta.ga4Property ? `<span>GA4 property <b>${meta.ga4Property}</b></span>` : '',
+    meta.pathPrefix ? `<span>Filter <b>${meta.pathFilterNote || 'path'} prefix ${meta.pathPrefix}</b></span>` : '',
+  ].filter(Boolean).join('');
+  if (meta.siteName) document.getElementById('hero-title').textContent = `${meta.siteName} · ${meta.tagline || 'Redesign Analytics'}`;
+
+  App.makeKPI(document.getElementById('kpis'), [
+    { label: 'Active users', value: App.fmtInt.format(t.activeUsers), sub: t.activeUsers ? `New ${App.fmtInt.format(t.newUsers)} (${App.pct(t.newUsers/Math.max(t.activeUsers,1))})` : '', accent: true },
+    { label: 'Sessions', value: App.fmtInt.format(t.sessions), sub: `engaged ${App.pct(t.engagementRate)}` },
+    { label: 'Pageviews', value: App.fmtInt.format(t.screenPageViews), sub: `${t.pagesPerSession.toFixed(2)} pages/session` },
+    { label: 'Events', value: App.fmtInt.format(t.eventCount) },
+    { label: 'Site searches', value: App.fmtInt.format(t.realSearchEvents), sub: `${App.fmtInt.format(t.uniqueSearchTerms)} unique terms`, accent: true },
+    { label: 'Engagement rate', value: App.pct(t.engagementRate), sub: 'engaged / total sessions' },
+  ]);
+
+  // channel donut
+  const SOURCES_URL = '/sources.html';
+  const TOP_NAMED = 3;
+  const channelSorted = [...sources.channel].sort((a, b) => b.sessions - a.sessions);
+  const channelTotal = channelSorted.reduce((s, r) => s + r.sessions, 0) || 1;
+  const namedChannels = channelSorted.slice(0, TOP_NAMED).map(r => ({ name: r.channel, value: r.sessions }));
+  const tailSessions = channelSorted.slice(TOP_NAMED).reduce((s, r) => s + r.sessions, 0);
+  const channelData = tailSessions > 0
+    ? [...namedChannels, { name: 'Other', value: tailSessions }]
+    : namedChannels;
+
+  const channelChart = App.chart(document.getElementById('source-donut'), {
+    legend: {
+      orient: 'vertical', right: 8, top: 'middle', icon: 'circle',
+      textStyle: { color: '#9aa3ad', fontSize: 12 },
+      formatter: name => {
+        const item = channelData.find(c => c.name === name);
+        return item ? `${name}  ${App.pct(item.value / channelTotal, 0)}` : name;
+      },
+    },
+    tooltip: {
+      trigger: 'item',
+      formatter: p => `${p.data.name}<br/>Sessions: ${App.fmtInt.format(p.data.value)} (${App.pct(p.percent / 100)})`,
+    },
+    series: [{
+      type: 'pie',
+      radius: ['52%', '78%'],
+      center: ['38%', '50%'],
+      avoidLabelOverlap: true,
+      label: { show: false },
+      labelLine: { show: false },
+      itemStyle: { borderColor: '#0b0d10', borderWidth: 2 },
+      color: App.palette(),
+      data: channelData,
+    }],
+    graphic: [{
+      type: 'group', left: '38%', top: 'middle',
+      children: [
+        { type: 'text', left: 'center', top: -16, style: { text: App.fmtInt.format(channelTotal), fill: '#e9edf2', font: '700 20px ui-monospace, Menlo, monospace', textAlign: 'center' } },
+        { type: 'text', left: 'center', top: 10, style: { text: 'sessions', fill: '#6b7480', font: '11px ui-monospace, Menlo, monospace', textAlign: 'center' } },
+      ],
+    }],
+  });
+  channelChart.on('click', () => { window.location.href = SOURCES_URL; });
+
+  // top 5 source/medium list
+  const top5 = sources.sourceMedium.slice(0, 5);
+  document.getElementById('source-top').innerHTML = top5.map((row, i) => {
+    const pct_ = App.pct(row.sessions / channelTotal, 1);
+    const aiTag = row.aiLabel ? `<span class="med">AI · ${row.aiLabel}</span>` : `<span class="med">${row.medium}</span>`;
+    return `
+      <li data-href="${SOURCES_URL}">
+        <span class="rank">#${i + 1}</span>
+        <span class="src">${row.source}${aiTag}</span>
+        <span class="v"><b>${App.fmtInt.format(row.sessions)}</b><span class="pct">${pct_}</span></span>
+      </li>`;
+  }).join('');
+  document.getElementById('source-top').addEventListener('click', (e) => {
+    const li = e.target.closest('li[data-href]');
+    if (li) window.location.href = li.dataset.href;
+  });
+
+  // AI highlight
+  if (ai && typeof ai.totalAiSessions === 'number') {
+    const rounded = Math.floor(ai.totalAiSessions / 100) * 100;
+    document.getElementById('ai-highlight-text').innerHTML =
+      `AI search referrals (ChatGPT / Perplexity / Claude / Gemini): <b>~${App.fmtInt.format(rounded)}+</b> sessions`;
+  }
+
+  // daily
+  const dates = d.daily.map(r => r.date.slice(5));
+  App.chart(document.getElementById('chart-daily'), {
+    legend: { top: 6, data: ['Users', 'Sessions', 'PV', 'Engagement %'] },
+    xAxis: { type: 'category', data: dates, axisLine: { lineStyle: { color: '#2b323b' } }, axisLabel: { color: '#9aa3ad', fontSize: 10 } },
+    yAxis: [
+      { type: 'value', axisLine: { show: false }, splitLine: { lineStyle: { color: '#20262d' } }, axisLabel: { color: '#9aa3ad', fontSize: 10, formatter: v => v >= 1000 ? (v/1000).toFixed(0) + 'k' : v } },
+      { type: 'value', axisLine: { show: false }, splitLine: { show: false }, axisLabel: { color: '#9aa3ad', fontSize: 10, formatter: v => (v*100).toFixed(0) + '%' }, min: 0, max: 1 }
+    ],
+    series: [
+      { name: 'Users', type: 'line', smooth: true, data: d.daily.map(r => r.users), lineStyle: { width: 2 }, symbol: 'circle', symbolSize: 4, itemStyle: { color: '#5ab8ff' } },
+      { name: 'Sessions', type: 'line', smooth: true, data: d.daily.map(r => r.sessions), lineStyle: { width: 2 }, symbol: 'circle', symbolSize: 4, itemStyle: { color: '#71e2c8' } },
+      { name: 'PV', type: 'bar', data: d.daily.map(r => r.pv), itemStyle: { color: 'rgba(245,165,36,0.45)' }, barWidth: '48%' },
+      { name: 'Engagement %', type: 'line', smooth: true, yAxisIndex: 1, data: d.daily.map(r => r.engagementRate), lineStyle: { width: 1.5, type: 'dashed' }, symbol: 'none', itemStyle: { color: '#d388ff' } },
+    ],
+    tooltip: { trigger: 'axis' },
+  });
+
+  // device
+  App.chart(document.getElementById('chart-device'), {
+    legend: { show: false },
+    tooltip: { trigger: 'item', formatter: p => `${p.data.name}<br/>Sessions: ${App.fmtInt.format(p.data.value)}<br/>Users: ${App.fmtInt.format(p.data.users)}<br/>Engagement: ${App.pct(p.data.eng)}<br/>Avg: ${App.fmtDur(p.data.dur)}` },
+    series: [{
+      type: 'pie',
+      radius: ['40%', '70%'],
+      label: { color: '#e9edf2', formatter: p => `${p.data.name}\n${App.pct(p.percent/100)}` },
+      labelLine: { lineStyle: { color: '#6b7480' } },
+      itemStyle: { borderColor: '#0b0d10', borderWidth: 2 },
+      color: App.palette(),
+      data: d.device.map(r => ({
+        name: r.device, value: r.sessions, users: r.users, eng: r.engagementRate, dur: r.avgSessionDuration,
+      })),
+    }],
+  });
+
+  // new vs returning
+  App.chart(document.getElementById('chart-nvr'), {
+    grid: { left: 120, right: 30, top: 30, bottom: 24 },
+    legend: { top: 0, data: ['Sessions', 'Engaged %'] },
+    tooltip: { trigger: 'axis' },
+    xAxis: [
+      { type: 'value', axisLabel: { color: '#9aa3ad', fontSize: 10, formatter: v => v >= 1000 ? (v/1000).toFixed(0)+'k' : v }, splitLine: { lineStyle: { color: '#20262d' } } },
+      { type: 'value', show: false, min: 0, max: 1 }
+    ],
+    yAxis: { type: 'category', data: d.newVsReturning.map(r => r.type), axisLine: { show: false }, axisLabel: { color: '#9aa3ad' } },
+    series: [
+      { name: 'Sessions', type: 'bar', data: d.newVsReturning.map(r => r.sessions), itemStyle: { color: '#71e2c8' }, barWidth: 18 },
+      { name: 'Engaged %', type: 'bar', xAxisIndex: 1, data: d.newVsReturning.map(r => r.engagementRate), itemStyle: { color: '#d388ff' }, barWidth: 6, label: { show: true, position: 'right', formatter: p => (p.value * 100).toFixed(0) + '%', color: '#9aa3ad', fontSize: 11 } },
+    ],
+  });
+
+  // day of week
+  if (d.dayOfWeek && d.dayOfWeek.length) {
+    App.chart(document.getElementById('chart-dow'), {
+      grid: { left: 50, right: 40, top: 28, bottom: 30 },
+      legend: { top: 0, data: ['Sessions', 'Engagement %'] },
+      tooltip: { trigger: 'axis' },
+      xAxis: { type: 'category', data: d.dayOfWeek.map(r => r.day), axisLabel: { color: '#9aa3ad', fontSize: 11 } },
+      yAxis: [
+        { type: 'value', axisLabel: { color: '#9aa3ad', fontSize: 10, formatter: v => v >= 1000 ? (v/1000).toFixed(0)+'k' : v }, splitLine: { lineStyle: { color: '#20262d' } } },
+        { type: 'value', min: 0, max: 1, splitLine: { show: false }, axisLabel: { color: '#9aa3ad', fontSize: 10, formatter: v => (v*100).toFixed(0)+'%' } }
+      ],
+      series: [
+        { name: 'Sessions', type: 'bar', data: d.dayOfWeek.map(r => r.sessions), itemStyle: { color: '#71e2c8' }, barWidth: '45%' },
+        { name: 'Engagement %', type: 'line', yAxisIndex: 1, data: d.dayOfWeek.map(r => r.engagementRate), lineStyle: { width: 2 }, itemStyle: { color: '#d388ff' }, symbol: 'circle', symbolSize: 6 },
+      ],
+    });
+  }
+})();
+</script>
+</body>
+</html>

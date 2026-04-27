@@ -1,0 +1,4 @@
+deviceCategory,activeUsers,sessions,engagedSessions,screenPageViews,engagementRate,averageSessionDuration
+mobile,140250,165000,103603,392661,0.6279,185.56
+desktop,102000,120000,68004,287060,0.5667,266.57
+tablet,12750,15000,8115,34213,0.5410,240.96

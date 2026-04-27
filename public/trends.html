@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trends</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head><body>
+<script>window.__PAGE__ = '/trends.html';</script>
+<main class="page">
+  <section class="hero">
+    <h1>Weekly trends</h1>
+    <p class="sub">Aggregate weekly PV/sessions, plus the biggest movers (top risers and fallers) over the data window.</p>
+  </section>
+
+  <section class="card">
+    <h2>Weekly aggregate</h2>
+    <div id="chart-weekly" class="chart"></div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Top risers (% change first → last week)</h2>
+      <div id="tbl-risers"></div>
+    </section>
+    <section class="card">
+      <h2>Top fallers</h2>
+      <div id="tbl-fallers"></div>
+    </section>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const d = await App.loadJSON('trends');
+  const weekly = d.weekly || [];
+  if (weekly.length) {
+    App.chart(document.getElementById('chart-weekly'), {
+      legend: { top: 6, data: ['PV', 'Sessions'] },
+      tooltip: { trigger: 'axis' },
+      xAxis: { type: 'category', data: weekly.map(w => w.week), axisLabel: { color: '#9aa3ad', fontSize: 11 } },
+      yAxis: { type: 'value', axisLabel: { color: '#9aa3ad', fontSize: 10 } },
+      series: [
+        { name: 'PV', type: 'bar', data: weekly.map(w => w.pv), itemStyle: { color: 'rgba(245,165,36,0.55)' }, barWidth: '40%' },
+        { name: 'Sessions', type: 'line', smooth: true, data: weekly.map(w => w.sessions), lineStyle: { width: 2 }, itemStyle: { color: '#71e2c8' } },
+      ],
+    });
+  }
+  const tbl = (rows) => App.tableRows(
+    [
+      { label: 'Page', render: r => `<code class="mono">${App.shortenPath(r.page, 40)}</code>` },
+      { label: 'First', cls: 'num', render: r => App.fmtInt.format(r.first) },
+      { label: 'Last', cls: 'num', render: r => App.fmtInt.format(r.last) },
+      { label: 'Change', cls: 'num', render: r => `${(r.change*100).toFixed(0)}%` },
+    ],
+    rows.slice(0, 15)
+  );
+  document.getElementById('tbl-risers').innerHTML = tbl(d.topRisers || []);
+  document.getElementById('tbl-fallers').innerHTML = tbl(d.topFallers || []);
+})();
+</script>
+</body></html>

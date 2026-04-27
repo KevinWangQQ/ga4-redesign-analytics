@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distribution</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head><body>
+<script>window.__PAGE__ = '/distribution.html';</script>
+<main class="page">
+  <section class="hero">
+    <h1>Traffic distribution</h1>
+    <p class="sub">Where do the pageviews actually land? This is bucket share by <code>page_buckets</code> regex from <code>config/site.yaml</code>. Often eye-opening: e.g. "support" pages often dominate even though the homepage is what marketing optimizes.</p>
+  </section>
+
+  <section class="card">
+    <h2>Pageviews by bucket</h2>
+    <div id="chart-pv" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <h2>Sessions by bucket</h2>
+    <div id="chart-sess" class="chart"></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const d = await App.loadJSON('distribution');
+  const buckets = (d.buckets || []).filter(b => b.pv > 0 || b.sessions > 0);
+
+  function bar(elId, key) {
+    App.chart(document.getElementById(elId), {
+      grid: { left: 160, right: 60, top: 20, bottom: 30 },
+      tooltip: { trigger: 'axis' },
+      xAxis: { type: 'value', axisLabel: { color: '#9aa3ad', fontSize: 10 } },
+      yAxis: { type: 'category', data: buckets.map(b => App.CLASS_LABEL[b.bucket] || b.bucket), axisLabel: { color: '#9aa3ad' } },
+      series: [{
+        type: 'bar',
+        data: buckets.map(b => b[key]),
+        itemStyle: { color: p => App.CLASS_COLOR[buckets[p.dataIndex].bucket] || '#71e2c8' },
+        barWidth: 18,
+        label: { show: true, position: 'right', color: '#9aa3ad', fontSize: 11, formatter: p => App.fmtInt.format(p.value) },
+      }],
+    });
+  }
+  bar('chart-pv', 'pv');
+  bar('chart-sess', 'sessions');
+})();
+</script>
+</body></html>

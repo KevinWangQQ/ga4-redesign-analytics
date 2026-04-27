@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head><body>
+<script>window.__PAGE__ = '/search.html';</script>
+<main class="page">
+  <section class="hero">
+    <h1>Site search</h1>
+    <p class="sub">GA4 site-search reports often dump 30%+ traffic into a generic "Other" bucket. Re-bucketing splits that into actionable groups (model numbers, setup help, warranty, login problems, etc.). Rules live in <code>config/site.yaml</code> → <code>search_buckets</code>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Re-bucketed search terms</h2>
+    <div id="chart-buckets" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <h2>Top terms by bucket</h2>
+    <div id="bucket-pills"></div>
+    <div id="bucket-detail"></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const d = await App.loadJSON('search');
+  const buckets = d.buckets || [];
+  if (!buckets.length) {
+    document.getElementById('chart-buckets').innerHTML = '<p class="muted">No search data.</p>';
+    return;
+  }
+
+  App.chart(document.getElementById('chart-buckets'), {
+    grid: { left: 160, right: 60, top: 20, bottom: 30 },
+    tooltip: { trigger: 'axis' },
+    xAxis: { type: 'value', axisLabel: { color: '#9aa3ad', fontSize: 10 } },
+    yAxis: { type: 'category', data: buckets.map(b => b.bucket), axisLabel: { color: '#9aa3ad' } },
+    series: [{
+      type: 'bar', data: buckets.map(b => b.events),
+      itemStyle: { color: '#71e2c8' }, barWidth: 18,
+      label: { show: true, position: 'right', color: '#9aa3ad', fontSize: 11, formatter: p => App.fmtInt.format(p.value) },
+    }],
+  });
+
+  // Pills
+  const pills = document.getElementById('bucket-pills');
+  pills.innerHTML = buckets.map((b, i) => `<button class="bucket-pill" data-i="${i}" style="cursor:pointer">${b.bucket} <span class="dim">${App.fmtInt.format(b.events)}</span></button>`).join(' ');
+  const detail = document.getElementById('bucket-detail');
+  function show(i) {
+    const b = buckets[i];
+    detail.innerHTML = '<h3 style="margin-top:18px">' + b.bucket + '</h3>' + App.tableRows(
+      [
+        { label: 'Term', key: 'term' },
+        { label: 'Events', cls: 'num', render: r => App.fmtInt.format(r.events) },
+      ],
+      b.topTerms || []
+    );
+  }
+  pills.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-i]');
+    if (btn) show(+btn.dataset.i);
+  });
+  show(0);
+})();
+</script>
+</body></html>

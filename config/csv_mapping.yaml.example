@@ -1,0 +1,36 @@
+# CSV File Name Mapping
+#
+# The pipeline expects 18 CSVs covering different GA4 dimensions. If your file
+# names differ, edit this mapping. The "key" on the left is what preprocess.py
+# expects; the value on the right is the actual filename in your data dir.
+#
+# Required columns per file are documented in docs/csv-schema.md.
+
+mapping:
+  # --- Time series ---
+  daily: "01_daily.csv"
+  daily_new_vs_returning: "02_daily_new_vs_returning.csv"
+
+  # --- Acquisition ---
+  channel: "03_channel.csv"
+  source_medium: "04_source_medium.csv"
+  referrers: "06_referrers.csv"
+  first_source: "32_first_source.csv"
+  ai_sources: "42_ai_sources.csv"
+
+  # --- Audience ---
+  device: "09_device.csv"
+  day_of_week: "37_day_of_week.csv"
+
+  # --- Behavior ---
+  landing_x_channel: "22_landing_x_channel.csv"
+  page_x_device: "23_page_x_device.csv"
+  flow_prev_next: "30_flow_prev_next.csv"
+  landing_second_page: "31_landing_second_page.csv"
+  landing_query_full: "50_landing_query_full.csv"
+  page_engagement_full: "51_page_engagement_full.csv"
+  source_x_device: "52_source_x_device.csv"
+  search_terms_full: "53_search_terms_full.csv"
+  weekly_page_trend: "54_weekly_page_trend.csv"
+  landing_device_source: "55_landing_device_source.csv"
+  pdp_pages: "56_pdp_pages.csv"            # pagePath × pageTitle (for FAQ readability)

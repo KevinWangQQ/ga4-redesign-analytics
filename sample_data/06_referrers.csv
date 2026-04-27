@@ -1,0 +1,11 @@
+pageReferrer,activeUsers,sessions,engagedSessions,engagementRate
+https://chatgpt.com/,2043,2404,1680,0.6988
+https://www.perplexity.ai/,5241,6167,2634,0.4271
+https://claude.ai/,727,856,537,0.6273
+https://gemini.google.com/,4943,5816,3848,0.6616
+https://www.reddit.com/r/something,3131,3684,1657,0.4498
+https://news.ycombinator.com/,2127,2503,1679,0.6708
+https://www.facebook.com/,362,426,211,0.4953
+https://twitter.com/,432,509,248,0.4872
+https://www.youtube.com/,2652,3120,1651,0.5292
+(direct),1742,2050,1146,0.5590

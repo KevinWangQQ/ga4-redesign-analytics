@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Traffic</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head><body>
+<script>window.__PAGE__ = '/app-traffic.html';</script>
+<main class="page">
+  <section class="hero">
+    <h1>In-app webview traffic</h1>
+    <p class="sub">Many sites are embedded inside native apps via webviews. The app usually appends a <code>?app=…</code> query parameter (or similar) to landing URLs. Detect that to split "real web visitors" from "embedded webview hits". Detection rules live in <code>config/site.yaml</code> → <code>app_traffic</code>.</p>
+  </section>
+
+  <section id="kpis" class="kpis"></section>
+
+  <section class="card">
+    <h2>Top in-app landing pages</h2>
+    <div id="tbl-app"></div>
+  </section>
+</main>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const d = await App.loadJSON('app_traffic');
+  App.makeKPI(document.getElementById('kpis'), [
+    { label: 'App webview sessions', value: App.fmtInt.format(d.appSessions), accent: true },
+    { label: 'Web sessions', value: App.fmtInt.format(d.webSessions) },
+    { label: 'App share', value: App.pct(d.appShare) },
+  ]);
+  const top = d.topAppLandings || [];
+  if (!top.length) {
+    document.getElementById('tbl-app').innerHTML = '<p class="muted">No app traffic detected. Check the rules in <code>config/site.yaml</code> → <code>app_traffic</code>.</p>';
+    return;
+  }
+  document.getElementById('tbl-app').innerHTML = App.tableRows(
+    [
+      { label: 'Path', render: r => `<code class="mono">${App.shortenPath(r.path, 60)}</code>` },
+      { label: 'Sessions', cls: 'num', render: r => App.fmtInt.format(r.sessions) },
+    ],
+    top
+  );
+})();
+</script>
+</body></html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head><body>
+<script>window.__PAGE__ = '/sources.html';</script>
+<main class="page">
+  <section class="hero">
+    <h1>Sources</h1>
+    <p class="sub">Channel mix, top source/medium pairs, top referrers, AI traffic. Use the AI tags to spot LLM-driven traffic that "Default Channel Group" misses.</p>
+  </section>
+
+  <section class="card">
+    <h2>Channel mix</h2>
+    <div id="chart-channel" class="chart"></div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2 id="ai-anchor">AI referrers</h2>
+      <p class="sub">Sessions matched against the AI provider rules in <code>config/site.yaml</code>. Edit that file to add new providers.</p>
+      <div id="chart-ai" class="chart short"></div>
+    </section>
+    <section class="card">
+      <h2>Top source / medium</h2>
+      <div id="tbl-srcmed"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Top referrers</h2>
+    <div id="tbl-ref"></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const [d, ai] = await Promise.all([
+    App.loadJSON('sources'),
+    App.loadJSON('ai').catch(() => null),
+  ]);
+
+  // Channel bar
+  const ch = [...d.channel].sort((a,b) => b.sessions - a.sessions);
+  App.chart(document.getElementById('chart-channel'), {
+    grid: { left: 130, right: 60, top: 20, bottom: 30 },
+    tooltip: { trigger: 'axis' },
+    xAxis: { type: 'value', axisLabel: { color: '#9aa3ad', fontSize: 10, formatter: v => v >= 1000 ? (v/1000).toFixed(0)+'k' : v } },
+    yAxis: { type: 'category', data: ch.map(r => r.channel), axisLabel: { color: '#9aa3ad' } },
+    series: [{
+      type: 'bar', data: ch.map(r => r.sessions), itemStyle: { color: '#71e2c8' }, barWidth: 18,
+      label: { show: true, position: 'right', color: '#9aa3ad', fontSize: 11, formatter: p => App.fmtInt.format(p.value) },
+    }],
+  });
+
+  // AI providers chart
+  if (ai && ai.providers && ai.providers.length) {
+    const sorted = [...ai.providers].sort((a,b) => b.sessions - a.sessions);
+    App.chart(document.getElementById('chart-ai'), {
+      tooltip: { trigger: 'item' },
+      series: [{
+        type: 'pie', radius: ['40%','70%'],
+        label: { color: '#e9edf2', formatter: p => `${p.name}\n${App.fmtInt.format(p.value)}` },
+        itemStyle: { borderColor: '#0b0d10', borderWidth: 2 },
+        color: App.palette(),
+        data: sorted.map(r => ({ name: r.label, value: r.sessions })),
+      }],
+    });
+  } else {
+    document.getElementById('chart-ai').innerHTML = '<p class="muted" style="padding:30px;text-align:center">No AI sources detected. Edit <code>config/site.yaml</code> → <code>ai_sources</code>.</p>';
+  }
+
+  // Source/medium table
+  document.getElementById('tbl-srcmed').innerHTML = App.tableRows(
+    [
+      { label: 'Source', key: 'source' },
+      { label: 'Medium', key: 'medium' },
+      { label: 'Sessions', cls: 'num', render: r => App.fmtInt.format(r.sessions) },
+      { label: 'Engagement', cls: 'num', render: r => App.pct(r.engagementRate) },
+      { label: 'AI', render: r => r.aiLabel ? `<span class="chip pos">${r.aiLabel}</span>` : '' },
+    ],
+    d.sourceMedium.slice(0, 20)
+  );
+
+  // Referrer table
+  document.getElementById('tbl-ref').innerHTML = App.tableRows(
+    [
+      { label: 'Referrer', key: 'referrer' },
+      { label: 'Sessions', cls: 'num', render: r => App.fmtInt.format(r.sessions) },
+      { label: 'Engagement', cls: 'num', render: r => App.pct(r.engagementRate) },
+      { label: 'AI', render: r => r.aiLabel ? `<span class="chip pos">${r.aiLabel}</span>` : '' },
+    ],
+    d.referrers.slice(0, 30)
+  );
+})();
+</script>
+</body></html>

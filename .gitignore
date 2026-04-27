@@ -1,0 +1,30 @@
+# Local data dirs (real GA4 exports never go in git)
+/data/
+!/sample_data/
+/public/data/*.json
+!/public/data/.gitkeep
+
+# Local user configs
+/config/site.yaml
+/config/csv_mapping.yaml
+
+# Cloudflare Pages local cache
+.wrangler/
+.dev.vars
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+REPLY-DRAFT.md

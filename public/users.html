@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Users</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head><body>
+<script>window.__PAGE__ = '/users.html';</script>
+<main class="page">
+  <section class="hero">
+    <h1>User personas</h1>
+    <p class="sub">Personas are defined in <code>config/site.yaml</code> → <code>personas</code>. Edit there to match your site. Below: each persona card + a treemap of where landing-traffic actually goes by page bucket.</p>
+  </section>
+
+  <section class="card">
+    <h2>Personas</h2>
+    <div id="persona-grid" class="feedback-grid"></div>
+  </section>
+
+  <section class="card">
+    <h2>Landing traffic by page bucket</h2>
+    <p class="sub">Buckets are defined in <code>config/site.yaml</code> → <code>page_buckets</code>. Each bucket is a regex over <code>landingPagePlusQueryString</code>.</p>
+    <div id="chart-bucket" class="chart"></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const d = await App.loadJSON('users');
+
+  // Persona cards
+  document.getElementById('persona-grid').innerHTML = (d.personas || []).map(p => `
+    <div class="feedback-card persona-card">
+      <span class="num">${p.emoji || '★'}</span>
+      <span class="title">${p.name || 'Persona'}</span>
+      <span class="desc">${p.sub || ''}</span>
+      <ul class="plain" style="margin:8px 0 0;font-size:11.5px">
+        ${(p.metrics || []).map(m => `<li>· ${m}</li>`).join('')}
+      </ul>
+      ${p.redesign ? `<span class="go">↪ ${p.redesign}</span>` : ''}
+    </div>`).join('');
+
+  // Treemap of buckets
+  const buckets = (d.buckets || []).filter(b => b.sessions > 0);
+  if (buckets.length) {
+    App.chart(document.getElementById('chart-bucket'), {
+      tooltip: { formatter: p => `${App.CLASS_LABEL[p.name] || p.name}<br/>${App.fmtInt.format(p.value)} sessions` },
+      series: [{
+        type: 'treemap',
+        roam: false,
+        nodeClick: false,
+        breadcrumb: { show: false },
+        label: { color: '#fff', formatter: p => `${App.CLASS_LABEL[p.name] || p.name}\n${App.fmtInt.format(p.value)}` },
+        itemStyle: { borderColor: '#0b0d10', borderWidth: 2, gapWidth: 2 },
+        levels: [{
+          itemStyle: { borderColor: '#0b0d10', borderWidth: 2, gapWidth: 2 },
+        }],
+        data: buckets.map(b => ({
+          name: b.bucket,
+          value: b.sessions,
+          itemStyle: { color: App.CLASS_COLOR[b.bucket] || '#7c8696' },
+        })),
+      }],
+    });
+  } else {
+    document.getElementById('chart-bucket').innerHTML = '<p class="muted" style="padding:30px;text-align:center">No bucket data yet — run preprocess.py.</p>';
+  }
+})();
+</script>
+</body></html>

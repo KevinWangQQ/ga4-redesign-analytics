@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journey</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head><body>
+<script>window.__PAGE__ = '/journey.html';</script>
+<main class="page">
+  <section class="hero">
+    <h1>User journey · Sankey</h1>
+    <p class="sub">Page-bucket flow from landing page to second pageview. Wider links = more traffic. Buckets come from <code>config/site.yaml</code> → <code>page_buckets</code>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Landing → Second page (page-bucket flow)</h2>
+    <div id="chart-sankey" class="chart" style="height:520px"></div>
+  </section>
+
+  <section class="card">
+    <h2>Top concrete page-to-page flows</h2>
+    <div id="tbl-paths"></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const d = await App.loadJSON('journey');
+
+  if (d.links && d.links.length) {
+    App.chart(document.getElementById('chart-sankey'), {
+      tooltip: { trigger: 'item' },
+      series: [{
+        type: 'sankey',
+        emphasis: { focus: 'adjacency' },
+        nodeAlign: 'left',
+        nodeWidth: 16,
+        nodeGap: 12,
+        layoutIterations: 32,
+        label: { color: '#e9edf2', fontSize: 12 },
+        lineStyle: { color: 'gradient', curveness: 0.5, opacity: 0.5 },
+        data: d.nodes,
+        links: d.links,
+      }],
+    });
+  } else {
+    document.getElementById('chart-sankey').innerHTML = '<p class="muted">No flows in input.</p>';
+  }
+
+  document.getElementById('tbl-paths').innerHTML = App.tableRows(
+    [
+      { label: 'From', render: r => App.shortenPath(r.from, 50) },
+      { label: 'To', render: r => App.shortenPath(r.to, 50) },
+      { label: 'PV', cls: 'num', render: r => App.fmtInt.format(r.pv) },
+      { label: 'Sessions', cls: 'num', render: r => App.fmtInt.format(r.sessions) },
+    ],
+    (d.topPaths || []).slice(0, 30)
+  );
+})();
+</script>
+</body></html>
